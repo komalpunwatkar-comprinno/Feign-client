@@ -1,0 +1,50 @@
+version: "3.8"
+
+services:
+
+  eureka-server:
+    build: ./eureka-server
+    container_name: eureka-server
+    ports:
+      - "8761:8761"
+
+  # BOOK SERVICE - Instance 1
+  book-service-1:
+    build: ./book-service
+    container_name: book-service-1
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_APPLICATION_NAME=book-service
+    depends_on:
+      - eureka-server
+
+  # BOOK SERVICE - Instance 2 (load balanced)
+  book-service-2:
+    build: ./book-service
+    container_name: book-service-2
+    ports:
+      - "8083:8081"
+    environment:
+      - SPRING_APPLICATION_NAME=book-service
+    depends_on:
+      - eureka-server
+
+  member-service:
+    build: ./member-service
+    container_name: member-service
+    ports:
+      - "8082:8082"
+    depends_on:
+      - eureka-server
+
+  order-service:
+    build: ./order-service
+    container_name: order-service
+    ports:
+      - "8084:8084"
+    depends_on:
+      - eureka-server
+      - book-service-1
+      - book-service-2
+      - member-service
